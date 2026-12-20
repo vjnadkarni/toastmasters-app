@@ -195,7 +195,7 @@ The app does not replace a human Toastmasters evaluator. It gives the speaker a 
 **By phase:**
 - **Phase 0 (Mac):** the pipeline is written in Python with a minimal front end that is a **local page in the Mac's browser**, served by the same Python program and started from a double-clickable icon (no command line needed). It runs only on the owner's Mac and is not a web app; nothing is hosted online. The page is discarded at Phase 1. Phase 0 is the reference version of the pipeline: prompts, JSON formats and metric definitions are tuned here.
 - **Phase 1 (iOS):** the app is written in Swift and does recording, storage, measurement and display on the iPhone. The prompts, JSON formats and metric definitions carry over from Phase 0; the Python measurement code is re-implemented in Swift.
-- **Cloud (proposed, to confirm):** no app server. The only cloud components are the AI services and a thin layer (e.g. a Supabase Edge Function) that holds the API keys so they are never stored in the iPhone app. In Phase 1, with a single user, the app may call the APIs directly with keys kept in the iPhone Keychain, and add the thin layer in Phase 2. Supabase also provides accounts in Phase 2.
+- **Cloud (decided):** no app server. The only cloud components are the AI services and a thin layer (e.g. a Supabase Edge Function) that holds the API keys so they are never stored in the iPhone app. In Phase 1, with a single user, the app may call the APIs directly with keys kept in the iPhone Keychain, and add the thin layer in Phase 2. Supabase also provides accounts in Phase 2.
 
 **Requirements:**
 - Model names and API keys are configuration, not hard-coded. API keys are never stored in the app bundle.
@@ -250,17 +250,16 @@ Metrics are per recording for now; whole-session metrics may be added later.
 
 ## 12. Open questions
 
-1. **Cloud layer:** confirm the proposal in §7: no app server; API keys held by a thin layer such as a Supabase Edge Function (from Phase 2, or from Phase 1).
-2. **Transcription model:** choose a speech-to-text service that keeps filler words and gives word-level timestamps; test it in Phase 0.
-3. **Gemini model:** confirm the exact model identifier and its video length and file-size limits before implementation.
-4. **Report format:** on-screen only for now; PDF export is listed under Later.
-5. **Accounts in Phase 2:** simple email sign-in, or sign-in with Google or Apple?
-6. **Audience audio:** for home practice there is no audience; should the audience-interest section be estimated from content alone in that case, and labelled as such?
-7. **Filler-word list:** confirm the default list and whether it differs by speaker.
+1. **Transcription model:** choose a speech-to-text service that keeps filler words and gives word-level timestamps; test it in Phase 0.
+2. **Gemini model:** confirm the exact model identifier and its video length and file-size limits before implementation.
+3. **Report format:** on-screen only for now; PDF export is listed under Later.
+4. **Accounts in Phase 2:** simple email sign-in, or sign-in with Google or Apple?
+5. **Audience audio:** for home practice there is no audience; should the audience-interest section be estimated from content alone in that case, and labelled as such?
+6. **Filler-word list:** confirm the default list and whether it differs by speaker.
 
 ## 13. Version history
 
 | Version | Date | Changes |
 | --- | --- | --- |
 | 0.001 | 2026-12-20 | Initial draft |
-| 0.002 | 2026-12-20 | Platforms set (Phase 0 Mac, then iOS, Android later); in-app recording plus import; timing-light toggle and 5–7 minute rules including under time and 7:30 disqualification; 16-minute recording cap; 10 GB storage buffer with Keep flag, storage display and deletion; default naming; t = 0 at first spoken word; repeated words as their own section; metrics per recording; token counts instead of cost; proposed cloud layer; Phase 0 front end decided: local browser page |
+| 0.002 | 2026-12-20 | Platforms set (Phase 0 Mac, then iOS, Android later); in-app recording plus import; timing-light toggle and 5–7 minute rules including under time and 7:30 disqualification; 16-minute recording cap; 10 GB storage buffer with Keep flag, storage display and deletion; default naming; t = 0 at first spoken word; repeated words as their own section; metrics per recording; token counts instead of cost; proposed cloud layer; decided: Phase 0 front end is a local browser page, and no app server (only the AI services and a thin layer holding the API keys) |
