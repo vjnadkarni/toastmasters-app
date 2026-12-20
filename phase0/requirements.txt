@@ -1,0 +1,10 @@
+# Phase 0 dependencies (Python 3.13). Exact versions tested together.
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+python-dotenv==1.2.4
+anthropic==2.23.0
+google-genai==3.12.0
+numpy==2.5.5
+pydantic==2.14.4
+pytest==9.2.0

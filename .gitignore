@@ -1,3 +1,24 @@
 # .env file
 .env
 
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Phase 0 app data: recordings, database, analysis results (private, never committed)
+phase0/data/
+
+# Speech recordings anywhere in the repository (private, never committed)
+test_videos/
+*.mp4
+*.mov
+*.m4v
+*.m4a
+*.mp3
+*.wav
+*.aiff
