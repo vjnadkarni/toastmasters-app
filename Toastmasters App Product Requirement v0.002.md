@@ -193,7 +193,7 @@ The app does not replace a human Toastmasters evaluator. It gives the speaker a 
 6. Save everything; render the report.
 
 **By phase:**
-- **Phase 0 (Mac):** the pipeline is written in Python with a minimal Mac front end (no command line needed). It is the reference version of the pipeline: prompts, JSON formats and metric definitions are tuned here.
+- **Phase 0 (Mac):** the pipeline is written in Python with a minimal front end that is a **local page in the Mac's browser**, served by the same Python program and started from a double-clickable icon (no command line needed). It runs only on the owner's Mac and is not a web app; nothing is hosted online. The page is discarded at Phase 1. Phase 0 is the reference version of the pipeline: prompts, JSON formats and metric definitions are tuned here.
 - **Phase 1 (iOS):** the app is written in Swift and does recording, storage, measurement and display on the iPhone. The prompts, JSON formats and metric definitions carry over from Phase 0; the Python measurement code is re-implemented in Swift.
 - **Cloud (proposed, to confirm):** no app server. The only cloud components are the AI services and a thin layer (e.g. a Supabase Edge Function) that holds the API keys so they are never stored in the iPhone app. In Phase 1, with a single user, the app may call the APIs directly with keys kept in the iPhone Keychain, and add the thin layer in Phase 2. Supabase also provides accounts in Phase 2.
 
@@ -230,7 +230,7 @@ Metrics are per recording for now; whole-session metrics may be added later.
 
 | Phase | Platform | Scope |
 | --- | --- | --- |
-| Phase 0 — Proof of concept | Mac | Import a recording, evaluate, show the report, minimal front end; tune prompts and metrics on the owner's speeches |
+| Phase 0 — Proof of concept | Mac | Import a recording, evaluate, show the report, minimal front end; tune prompts and metrics on the owner's speeches; front end is a local browser page |
 | Phase 1 — Personal | iOS | Single user (owner): in-app recording with timing lights, import from Photos/Files, storage buffer with Keep and naming, evaluation, report, follow-up chat, history and trends |
 | Phase 2 — Club members | iOS | User accounts, private per-user data, simple onboarding, guidance on how to record a speech well |
 | Later | Android, then others | Android app (Kotlin); side-by-side video playback with annotations; export of a report as PDF; optional sharing with a member's own human evaluator; timing lights for speech lengths other than 5–7 minutes |
@@ -257,11 +257,10 @@ Metrics are per recording for now; whole-session metrics may be added later.
 5. **Accounts in Phase 2:** simple email sign-in, or sign-in with Google or Apple?
 6. **Audience audio:** for home practice there is no audience; should the audience-interest section be estimated from content alone in that case, and labelled as such?
 7. **Filler-word list:** confirm the default list and whether it differs by speaker.
-8. **Phase 0 front end:** a small local page in the Mac's browser, or a native Mac window?
 
 ## 13. Version history
 
 | Version | Date | Changes |
 | --- | --- | --- |
 | 0.001 | 2026-12-20 | Initial draft |
-| 0.002 | 2026-12-20 | Platforms set (Phase 0 Mac, then iOS, Android later); in-app recording plus import; timing-light toggle and 5–7 minute rules including under time and 7:30 disqualification; 16-minute recording cap; 10 GB storage buffer with Keep flag, storage display and deletion; default naming; t = 0 at first spoken word; repeated words as their own section; metrics per recording; token counts instead of cost; proposed cloud layer |
+| 0.002 | 2026-12-20 | Platforms set (Phase 0 Mac, then iOS, Android later); in-app recording plus import; timing-light toggle and 5–7 minute rules including under time and 7:30 disqualification; 16-minute recording cap; 10 GB storage buffer with Keep flag, storage display and deletion; default naming; t = 0 at first spoken word; repeated words as their own section; metrics per recording; token counts instead of cost; proposed cloud layer; Phase 0 front end decided: local browser page |
