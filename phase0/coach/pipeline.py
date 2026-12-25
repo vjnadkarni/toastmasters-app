@@ -1,7 +1,9 @@
 """The evaluation pipeline (requirements §7).
 
 1. Prepare media: a smaller analysis copy and a mono audio file.
-2. In parallel: transcription (Gemini, audio) and perception (Gemini, video).
+2. Transcription by two services: Deepgram (precise times, "um", repeats), then in
+   parallel Gemini (crutch words, false starts; audio) and perception (Gemini, video).
+   The two transcripts are merged, and refused if they don't describe the same speech.
 3. Measure: deterministic metrics in code, including pitch and volume.
 4. Write the report (Claude).
 Every stage's raw output is saved, so the report can be regenerated with a new
@@ -23,10 +25,12 @@ from . import audio_analysis, media, metrics
 from .claude_client import ClaudeClient
 from .config import Settings, read_prompt
 from .db import Database, now_iso
+from .deepgram_client import DeepgramClient
 from .gemini_client import GeminiClient
 from .metrics import fmt_ts
 from .schemas import PERCEPTION_SCHEMA, REPORT_SECTIONS, TRANSCRIPT_SCHEMA
 from .storage import recording_dir
+from .transcript_merge import merge
 
 log = logging.getLogger("coach.pipeline")
 
@@ -105,7 +109,7 @@ def transcript_lines(words: list[dict[str, Any]], t0: float, repeated: set[int] 
             token = "~" + token
         current.append(token)
         prev_end = w["end"]
-        if token.rstrip("}]").endswith((".", "?", "!")):
+        if w["text"].rstrip("\"'”’").endswith((".", "?", "!")):
             lines.append({"t": round(line_start - t0, 2), "ts": fmt_ts(line_start - t0), "text": " ".join(current)})
             current, line_start = [], None
     if current:
@@ -180,6 +184,12 @@ class Pipeline:
         })
 
         self._stage(recording_id, "Transcribing and watching the speech")
+        # Deepgram takes seconds, so it goes first: a silent recording stops here,
+        # before it reaches Gemini, which can invent a speech when it hears nothing.
+        deepgram_words, d_usage = DeepgramClient(s.deepgram_api_key, s.deepgram_model).transcribe(speech_audio)
+        self.db.record_usage(recording_id, "transcription", s.deepgram_model, d_usage)
+        if not deepgram_words:
+            raise RuntimeError("No speech could be heard in this recording. Check that it has a clear sound track.")
         gemini = GeminiClient(s.gemini_api_key, s.gemini_model)
         duration_note = f"The recording is {info.duration_seconds:.1f} seconds long."
         with ThreadPoolExecutor(max_workers=3) as pool:
@@ -200,9 +210,15 @@ class Pipeline:
 
         self.db.record_usage(recording_id, "transcription", s.gemini_model, t_usage)
         self.db.record_usage(recording_id, "perception", s.gemini_model, p_usage)
+        merged, agreement = merge(transcript_raw, deepgram_words)  # raises if they heard different speeches
         self.db.insert("transcripts", {
-            "recording_id": recording_id, "model_name": s.gemini_model,
-            "prompt_version": s.transcribe_prompt, "raw_json": json.dumps(transcript_raw), "created_at": now_iso(),
+            "recording_id": recording_id, "model_name": f"{s.deepgram_model} + {s.gemini_model}",
+            "prompt_version": s.transcribe_prompt,
+            "raw_json": json.dumps({
+                "words": merged, "agreement": agreement,
+                "sources": {"gemini": transcript_raw, "deepgram": deepgram_words},
+            }),
+            "created_at": now_iso(),
         })
         self.db.insert("perception_results", {
             "recording_id": recording_id, "model_name": s.gemini_model,

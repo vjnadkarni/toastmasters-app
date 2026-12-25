@@ -32,8 +32,10 @@ SUPPORTED_EXTENSIONS = {".mp4", ".mov", ".m4v", ".m4a", ".mp3", ".wav"}
 class Settings:
     anthropic_api_key: str | None
     gemini_api_key: str | None
+    deepgram_api_key: str | None
     data_dir: Path
     gemini_model: str
+    deepgram_model: str
     claude_model: str
     claude_effort: str
     transcribe_prompt: str
@@ -66,11 +68,13 @@ def load_settings() -> Settings:
     return Settings(
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY") or env.get("ANTHROPIC_API_KEY"),
         gemini_api_key=os.environ.get("GEMINI_API_KEY") or env.get("GEMINI_API_KEY"),
+        deepgram_api_key=os.environ.get("DEEPGRAM_API_KEY") or env.get("DEEPGRAM_API_KEY"),
         data_dir=data_dir,
-        gemini_model=_get(env, "COACH_GEMINI_MODEL", "gemini-3.7-flash"),
-        claude_model=_get(env, "COACH_CLAUDE_MODEL", "claude-opus-5-5"),
-        claude_effort=_get(env, "COACH_CLAUDE_EFFORT", "high"),
-        transcribe_prompt=_get(env, "COACH_TRANSCRIBE_PROMPT", "transcribe_v1"),
+        gemini_model=_get(env, "COACH_GEMINI_MODEL", "gemini-3.8-flash"),
+        deepgram_model=_get(env, "COACH_DEEPGRAM_MODEL", "nova-3"),
+        claude_model=_get(env, "COACH_CLAUDE_MODEL", "claude-opus-5-6"),
+        claude_effort=_get(env, "COACH_CLAUDE_EFFORT", "medium"),
+        transcribe_prompt=_get(env, "COACH_TRANSCRIBE_PROMPT", "transcribe_v2"),
         perceive_prompt=_get(env, "COACH_PERCEIVE_PROMPT", "perceive_v1"),
         report_prompt=_get(env, "COACH_REPORT_PROMPT", "report_v1"),
         followup_prompt=_get(env, "COACH_FOLLOWUP_PROMPT", "followup_v1"),

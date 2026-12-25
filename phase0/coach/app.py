@@ -187,7 +187,7 @@ def get_recording(recording_id: int) -> dict[str, Any]:
             audience.append({**e, "t": round(e["t"] - t0, 2), "ts": fmt_ts(e["t"] - t0)})
 
     usage = db.all(
-        "SELECT stage, model_name, input_tokens, output_tokens, thinking_tokens, created_at "
+        "SELECT stage, model_name, input_tokens, output_tokens, thinking_tokens, audio_seconds, created_at "
         "FROM model_usage WHERE recording_id = ? ORDER BY id", (recording_id,)
     )
     followups = db.all(
@@ -340,11 +340,15 @@ def trends() -> dict[str, Any]:
 def get_config() -> dict[str, Any]:
     return {
         "gemini_model": settings.gemini_model,
+        "deepgram_model": settings.deepgram_model,
         "claude_model": settings.claude_model,
         "claude_effort": settings.claude_effort,
         "max_recording_seconds": settings.max_recording_seconds,
         "storage_limit_bytes": settings.storage_limit_bytes,
-        "keys_present": {"gemini": bool(settings.gemini_api_key), "anthropic": bool(settings.anthropic_api_key)},
+        "keys_present": {
+            "gemini": bool(settings.gemini_api_key), "deepgram": bool(settings.deepgram_api_key),
+            "anthropic": bool(settings.anthropic_api_key),
+        },
     }
 
 

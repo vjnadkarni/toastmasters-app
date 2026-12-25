@@ -82,7 +82,7 @@ def timing_lights(total: float, lights_on: bool) -> dict[str, Any]:
 
 
 def find_repeats(words: list[dict]) -> list[int]:
-    """Indexes of words that repeat the previous spoken word ("the the", "I I").
+    """Indexes of words that repeat the previous spoken word or phrase ("the the", "able to able to").
 
     Combines the transcription model's own flags with a direct check of
     consecutive words. Fillers between the two words are ignored, so
@@ -99,6 +99,16 @@ def find_repeats(words: list[dict]) -> list[int]:
             if a and a == b and close and a not in LEGIT_DOUBLES:
                 flagged.add(i)
         prev_i = i
+
+    # Repeated phrases of two or three words: "able to able to", "there were there were".
+    lexical = [i for i, w in enumerate(words) if w["kind"] == "word"]
+    keys = [_norm(words[i]["text"]) for i in lexical]
+    for n in (2, 3):
+        for a in range(len(lexical) - 2 * n + 1):
+            first, second = keys[a:a + n], keys[a + n:a + 2 * n]
+            gap = words[lexical[a + n]]["start"] - words[lexical[a + n - 1]]["end"]
+            if first == second and len(set(first)) > 1 and gap < 1.5:
+                flagged.add(lexical[a + n])
     return sorted(flagged)
 
 

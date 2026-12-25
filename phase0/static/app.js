@@ -379,9 +379,9 @@ function usageHtml(usage) {
   const n = (v) => v.toLocaleString();
   return `<h2>Tokens used</h2><div class="panel" style="padding:6px 12px"><table>
     <thead><tr><th>Stage</th><th>Model</th><th class="num">Input</th><th class="num">Output</th><th class="num">Thinking</th></tr></thead>
-    <tbody>${usage.map((u) => `<tr><td>${esc(u.stage.replace("_", " "))}</td><td>${esc(u.model_name)}</td><td class="num">${n(u.input_tokens)}</td><td class="num">${n(u.output_tokens)}</td><td class="num">${u.thinking_tokens ? n(u.thinking_tokens) : "—"}</td></tr>`).join("")}
+    <tbody>${usage.map((u) => u.audio_seconds ? `<tr><td>${esc(u.stage.replace("_", " "))}</td><td>${esc(u.model_name)}</td><td class="num" colspan="3">${fmtTs(u.audio_seconds)} of audio</td></tr>` : `<tr><td>${esc(u.stage.replace("_", " "))}</td><td>${esc(u.model_name)}</td><td class="num">${n(u.input_tokens)}</td><td class="num">${n(u.output_tokens)}</td><td class="num">${u.thinking_tokens ? n(u.thinking_tokens) : "—"}</td></tr>`).join("")}
     <tr><td><strong>Total</strong></td><td></td><td class="num"><strong>${n(total.i)}</strong></td><td class="num"><strong>${n(total.o)}</strong></td><td class="num"><strong>${total.t ? n(total.t) : "—"}</strong></td></tr></tbody>
-  </table><p class="small muted">Gemini reports thinking tokens separately; Claude's output count includes its thinking.</p></div>`;
+  </table><p class="small muted">Deepgram is measured by audio length, not tokens. Gemini reports thinking tokens separately; Claude's output count includes its thinking.</p></div>`;
 }
 
 function chatHtml(d) {

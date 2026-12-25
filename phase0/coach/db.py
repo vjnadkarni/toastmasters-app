@@ -118,6 +118,7 @@ CREATE TABLE IF NOT EXISTS model_usage (
     input_tokens INTEGER NOT NULL DEFAULT 0,
     output_tokens INTEGER NOT NULL DEFAULT 0,
     thinking_tokens INTEGER NOT NULL DEFAULT 0,
+    audio_seconds REAL,                    -- for services measured by audio length (Deepgram)
     created_at TEXT NOT NULL
 );
 """
@@ -133,6 +134,9 @@ class Database:
         path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.executescript(SCHEMA)
+            # Databases created before Deepgram was added lack this column.
+            if "audio_seconds" not in {r["name"] for r in conn.execute("PRAGMA table_info(model_usage)")}:
+                conn.execute("ALTER TABLE model_usage ADD COLUMN audio_seconds REAL")
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -189,7 +193,7 @@ class Database:
             f"SELECT * FROM {table} WHERE recording_id = ? ORDER BY id DESC LIMIT 1", (recording_id,)
         )
 
-    def record_usage(self, recording_id: int, stage: str, model: str, usage: dict[str, int]) -> None:
+    def record_usage(self, recording_id: int, stage: str, model: str, usage: dict[str, Any]) -> None:
         self.insert(
             "model_usage",
             {
@@ -199,6 +203,7 @@ class Database:
                 "input_tokens": usage.get("input_tokens", 0),
                 "output_tokens": usage.get("output_tokens", 0),
                 "thinking_tokens": usage.get("thinking_tokens", 0),
+                "audio_seconds": usage.get("audio_seconds"),
                 "created_at": now_iso(),
             },
         )
